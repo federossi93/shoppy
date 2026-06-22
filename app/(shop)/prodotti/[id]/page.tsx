@@ -1,0 +1,61 @@
+import { notFound } from "next/navigation";
+import { getProductById } from "@/lib/products";
+import { getStockStatus } from "@/lib/availability";
+import ImageCarousel from "../../components/ImageCarousel";
+import AddToCartButton from "../../components/AddToCartButton";
+
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const product = await getProductById(Number(id));
+
+  if (!product) {
+    notFound();
+  }
+
+  const status = getStockStatus(product.stock);
+  // copertina + galleria, scartando eventuali url nulli
+  const images = [
+    product.image,
+    ...product.images.map((img) => img.url),
+  ].filter((url): url is string => Boolean(url));
+
+  return (
+    <main className="mx-auto grid max-w-6xl gap-10 px-6 py-10 md:grid-cols-2">
+      <ImageCarousel images={images} alt={product.name} />
+
+      <div className="flex flex-col gap-5">
+        {product.category && (
+          <p className="text-[11px] uppercase tracking-[0.3em] text-muted">
+            {product.category.name}
+          </p>
+        )}
+        <h1 className="font-display text-4xl font-light text-ink">
+          {product.name}
+        </h1>
+        <p className="text-2xl text-ink">&euro; {product.price.toFixed(2)}</p>
+
+        <p
+          className={`text-sm ${
+            status.available ? "text-accent" : "text-muted"
+          }`}
+        >
+          {status.available
+            ? `${status.label} — ${product.stock} disponibili`
+            : status.label}
+        </p>
+
+        {product.description && (
+          <p className="leading-relaxed text-muted">{product.description}</p>
+        )}
+
+        <div className="mt-2 max-w-xs">
+          <AddToCartButton stock={product.stock} />
+        </div>
+      </div>
+    </main>
+  );
+}
