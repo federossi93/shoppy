@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { productSchema } from "@/lib/validations";
+import { productSchema, registerSchema } from "@/lib/validations";
 
 describe("productSchema", () => {
   it("accetta un prodotto valido e converte price/stock da stringa a number", () => {
@@ -42,5 +42,67 @@ describe("productSchema", () => {
     if (result.success) {
       expect(result.data.categoryId).toBeUndefined();
     }
+  });
+});
+
+describe("registerSchema", () => {
+  // oggetto valido di base; ogni test ne cambia un pezzo
+  const valid = {
+    firstName: "Mario",
+    lastName: "Rossi",
+    email: "mario@example.com",
+    password: "Password1!",
+    confirmPassword: "Password1!",
+    terms: "on",
+  };
+
+  it("accetta una registrazione valida", () => {
+    expect(registerSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("rifiuta una password troppo corta", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      password: "Ab1!",
+      confirmPassword: "Ab1!",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rifiuta una password senza maiuscola", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      password: "password1!",
+      confirmPassword: "password1!",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rifiuta una password senza numero", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      password: "Password!",
+      confirmPassword: "Password!",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("rifiuta password che non coincidono, con errore su confirmPassword", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      confirmPassword: "Diversa1!",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const suConfirm = result.error.issues.some((i) =>
+        i.path.includes("confirmPassword"),
+      );
+      expect(suConfirm).toBe(true);
+    }
+  });
+
+  it("rifiuta se i termini non sono accettati", () => {
+    const result = registerSchema.safeParse({ ...valid, terms: "off" });
+    expect(result.success).toBe(false);
   });
 });
