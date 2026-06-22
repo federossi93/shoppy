@@ -43,6 +43,24 @@ describe("productSchema", () => {
       expect(result.data.categoryId).toBeUndefined();
     }
   });
+
+  it("rifiuta uno stock negativo", () => {
+    const result = productSchema.safeParse({ name: "X", price: "1", stock: "-1" });
+    expect(result.success).toBe(false);
+  });
+
+  it("trasforma categoryId null in undefined", () => {
+    const result = productSchema.safeParse({
+      name: "X",
+      price: "1",
+      stock: "1",
+      categoryId: null,
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.categoryId).toBeUndefined();
+    }
+  });
 });
 
 describe("registerSchema", () => {
@@ -103,6 +121,15 @@ describe("registerSchema", () => {
 
   it("rifiuta se i termini non sono accettati", () => {
     const result = registerSchema.safeParse({ ...valid, terms: "off" });
+    expect(result.success).toBe(false);
+  });
+
+  it("rifiuta una password senza lettera minuscola", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      password: "PASSWORD1!",
+      confirmPassword: "PASSWORD1!",
+    });
     expect(result.success).toBe(false);
   });
 });
