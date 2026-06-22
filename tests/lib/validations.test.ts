@@ -61,6 +61,18 @@ describe("productSchema", () => {
       expect(result.data.categoryId).toBeUndefined();
     }
   });
+
+  it("trimma il nome del prodotto", () => {
+    const result = productSchema.safeParse({
+      name: "  Vaso ",
+      price: "1",
+      stock: "1",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.name).toBe("Vaso");
+    }
+  });
 });
 
 describe("registerSchema", () => {
@@ -131,5 +143,29 @@ describe("registerSchema", () => {
       confirmPassword: "PASSWORD1!",
     });
     expect(result.success).toBe(false);
+  });
+
+  it("capitalizza nome e cognome", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      firstName: "  mARIO ",
+      lastName: "rossi",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.firstName).toBe("Mario");
+      expect(result.data.lastName).toBe("Rossi");
+    }
+  });
+
+  it("trimma e abbassa l'email", () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      email: "  Mario@Example.COM ",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.email).toBe("mario@example.com");
+    }
   });
 });
