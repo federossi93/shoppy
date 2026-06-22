@@ -60,7 +60,7 @@ export default function ImageCarousel({
         <div className="flex justify-center gap-2">
           {images.map((url, i) => (
             <button
-              key={url}
+              key={`${i}-${url}`}
               type="button"
               onClick={() => setCurrent(i)}
               aria-label={`Vai alla immagine ${i + 1}`}
