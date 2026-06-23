@@ -43,7 +43,7 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
         <p className="mt-1 text-base text-ink">€ {product.price.toFixed(2)}</p>
         <div className="mt-auto pt-3">
-          <AddToCartButton stock={product.stock} />
+          <AddToCartButton productId={product.id} stock={product.stock} />
         </div>
       </div>
     </div>

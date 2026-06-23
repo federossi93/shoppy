@@ -53,7 +53,7 @@ export default async function ProductPage({
         )}
 
         <div className="mt-2 max-w-xs">
-          <AddToCartButton stock={product.stock} />
+          <AddToCartButton productId={product.id} stock={product.stock} />
         </div>
       </div>
     </main>
