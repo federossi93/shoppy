@@ -42,3 +42,16 @@ export async function removeCartItem(formData: FormData): Promise<void> {
   revalidatePath("/cart");
   revalidatePath("/", "layout");
 }
+
+// imposta la quantità assoluta di un prodotto (usata dallo stepper ottimistico
+// delle card). quantity <= 0 → updateItem rimuove la riga.
+export async function setCartQuantity(
+  productId: number,
+  quantity: number,
+): Promise<void> {
+  if (!Number.isInteger(productId) || productId <= 0) return;
+
+  await updateItem(productId, Number.isInteger(quantity) ? quantity : 0);
+  revalidatePath("/cart");
+  revalidatePath("/", "layout");
+}
