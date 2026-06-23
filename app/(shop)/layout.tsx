@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
 import { auth } from "@/auth";
 import { logout } from "@/app/actions/auth";
+import CartBadge from "./components/CartBadge";
 
 export default async function ShopLayout({
   children,
@@ -60,13 +60,7 @@ export default async function ShopLayout({
             </Link>
           )}
 
-          <Link
-            href="/cart"
-            aria-label="Carrello"
-            className="text-ink transition-colors hover:text-accent"
-          >
-            <ShoppingBag size={22} strokeWidth={1.6} />
-          </Link>
+          <CartBadge />
         </div>
       </nav>
       {children}
