@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getProductById } from "@/lib/products";
 import { getStockStatus } from "@/lib/availability";
+import { getCart } from "@/lib/cart";
 import ImageCarousel from "../../components/ImageCarousel";
 import AddToCartButton from "../../components/AddToCartButton";
 
@@ -15,6 +16,10 @@ export default async function ProductPage({
   if (!product) {
     notFound();
   }
+
+  const cart = await getCart();
+  const quantityInCart =
+    cart.items.find((i) => i.productId === product.id)?.quantity ?? 0;
 
   const status = getStockStatus(product.stock);
   // copertina + galleria, scartando eventuali url nulli
@@ -53,7 +58,11 @@ export default async function ProductPage({
         )}
 
         <div className="mt-2 max-w-xs">
-          <AddToCartButton productId={product.id} stock={product.stock} />
+          <AddToCartButton
+            productId={product.id}
+            stock={product.stock}
+            quantityInCart={quantityInCart}
+          />
         </div>
       </div>
     </main>

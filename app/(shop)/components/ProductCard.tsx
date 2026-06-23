@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import AddToCartButton from "./AddToCartButton";
 
 type Product = {
@@ -10,11 +11,23 @@ type Product = {
   stock: number;
 };
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({
+  product,
+  quantityInCart,
+}: {
+  product: Product;
+  quantityInCart: number;
+}) {
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
       <Link href={`/prodotti/${product.id}`} className="block">
-        <div className="aspect-square overflow-hidden bg-paper">
+        <div className="relative aspect-square overflow-hidden bg-paper">
+          {quantityInCart > 0 && (
+            <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-paper backdrop-blur">
+              <ShoppingBag size={12} strokeWidth={2} />
+              Nel carrello
+            </span>
+          )}
           {product.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -43,7 +56,11 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
         <p className="mt-1 text-base text-ink">€ {product.price.toFixed(2)}</p>
         <div className="mt-auto pt-3">
-          <AddToCartButton productId={product.id} stock={product.stock} />
+          <AddToCartButton
+            productId={product.id}
+            stock={product.stock}
+            quantityInCart={quantityInCart}
+          />
         </div>
       </div>
     </div>
