@@ -44,3 +44,29 @@ export function mergeLines(base: CartLine[], extra: CartLine[]): CartLine[] {
   }
   return result;
 }
+
+export type ProductInfo = { id: number; stock: number; active: boolean };
+export type PricedLine = { productId: number; quantity: number; price: number };
+
+// scarta prodotti mancanti/inattivi/esauriti e tappa la quantità allo stock
+export function reconcile(
+  lines: CartLine[],
+  products: ProductInfo[],
+): CartLine[] {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const result: CartLine[] = [];
+  for (const line of lines) {
+    const product = byId.get(line.productId);
+    if (!product || !product.active || product.stock <= 0) continue;
+    const quantity = Math.min(line.quantity, product.stock);
+    if (quantity <= 0) continue;
+    result.push({ productId: line.productId, quantity });
+  }
+  return result;
+}
+
+// totale del carrello, arrotondato ai centesimi per evitare errori float
+export function cartTotal(lines: PricedLine[]): number {
+  const sum = lines.reduce((acc, l) => acc + l.price * l.quantity, 0);
+  return Math.round(sum * 100) / 100;
+}

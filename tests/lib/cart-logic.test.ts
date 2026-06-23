@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { addLine, setLine, removeLine, mergeLines } from "@/lib/cart-logic";
+import {
+  addLine,
+  setLine,
+  removeLine,
+  mergeLines,
+  reconcile,
+  cartTotal,
+} from "@/lib/cart-logic";
 
 describe("addLine", () => {
   it("prodotto nuovo → aggiunto in coda", () => {
@@ -51,5 +58,51 @@ describe("mergeLines", () => {
       { productId: 1, quantity: 5 },
       { productId: 2, quantity: 1 },
     ]);
+  });
+});
+
+describe("reconcile", () => {
+  const products = [
+    { id: 1, stock: 3, active: true },
+    { id: 2, stock: 0, active: true },
+    { id: 3, stock: 5, active: false },
+  ];
+
+  it("tappa la quantità allo stock disponibile", () => {
+    expect(reconcile([{ productId: 1, quantity: 10 }], products)).toEqual([
+      { productId: 1, quantity: 3 },
+    ]);
+  });
+
+  it("scarta i prodotti esauriti (stock 0)", () => {
+    expect(reconcile([{ productId: 2, quantity: 1 }], products)).toEqual([]);
+  });
+
+  it("scarta i prodotti inattivi", () => {
+    expect(reconcile([{ productId: 3, quantity: 1 }], products)).toEqual([]);
+  });
+
+  it("scarta i prodotti non esistenti", () => {
+    expect(reconcile([{ productId: 99, quantity: 1 }], products)).toEqual([]);
+  });
+
+  it("mantiene le righe valide entro lo stock", () => {
+    expect(reconcile([{ productId: 1, quantity: 2 }], products)).toEqual([
+      { productId: 1, quantity: 2 },
+    ]);
+  });
+});
+
+describe("cartTotal", () => {
+  it("somma prezzo * quantità arrotondando ai centesimi", () => {
+    const lines = [
+      { productId: 1, quantity: 2, price: 10.5 },
+      { productId: 2, quantity: 1, price: 4.99 },
+    ];
+    expect(cartTotal(lines)).toBe(25.99);
+  });
+
+  it("carrello vuoto → 0", () => {
+    expect(cartTotal([])).toBe(0);
   });
 });
