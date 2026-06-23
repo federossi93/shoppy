@@ -20,6 +20,7 @@ model User {
   firstName     String  @default("")
   lastName      String  @default("")
   acceptedTerms Boolean @default(false)
+  cart          Cart?
 }
 
 
@@ -40,6 +41,7 @@ model Product {
   categoryId  Int?
   category    Category? @relation(fields: [categoryId], references: [id])
   images      ProductImage[]
+  cartItems   CartItem[]
 }
 
 model ProductImage {
@@ -48,4 +50,23 @@ model ProductImage {
   order     Int     @default(0)
   productId Int
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int        @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  cartId    Int
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+
+  @@unique([cartId, productId])
 }
