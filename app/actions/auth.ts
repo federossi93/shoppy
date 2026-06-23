@@ -8,6 +8,8 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { registerSchema } from "@/lib/validations";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { mergeGuestCartIntoUser } from "@/lib/cart";
 
 type LoginState = { error?: string };
 
@@ -15,21 +17,35 @@ export async function login(
   prevState: unknown,
   formData: FormData,
 ): Promise<LoginState | undefined> {
+  // normalizza l'email come in authorize, per ritrovare l'utente dopo il login
+  const email = ((formData.get("email") as string) ?? "").trim().toLowerCase();
+
   try {
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
-      redirectTo: "/",
+      redirect: false,
     });
   } catch (error) {
-    // su credenziali errate signIn lancia un AuthError → mostriamo il messaggio.
-    // su successo lancia invece il redirect di Next (NON un AuthError): va
-    // ri-lanciato, altrimenti il login riuscito non reindirizza.
+    // su credenziali errate signIn lancia un AuthError → mostriamo il messaggio
     if (error instanceof AuthError) {
       return { error: "Email o password non corretti" };
     }
     throw error;
   }
+
+  // login riuscito: fonde l'eventuale carrello ospite in quello dell'utente
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (user) {
+    await mergeGuestCartIntoUser(user.id);
+    const store = await cookies();
+    store.delete("guest_cart");
+  }
+
+  redirect("/cart");
 }
 
 type RegisterState = {
