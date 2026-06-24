@@ -12,29 +12,34 @@ export default async function ShopLayout({
 
   return (
     <div>
-      <nav className="sticky top-0 z-50 flex items-center justify-between gap-6 border-b border-ink/10 bg-paper/85 px-6 py-4 backdrop-blur">
+      <nav className="sticky top-0 z-50 flex h-16 items-center justify-between gap-6 border-b border-paper/10 bg-graphite px-6 backdrop-blur">
         {/* brand */}
         <div className="flex items-center gap-5">
           <Link
             href="/"
-            className="font-display text-2xl font-light tracking-tight text-ink"
+            className="font-display text-2xl font-light tracking-tight text-paper"
           >
             Shoppy<span className="text-accent">.</span>
           </Link>
           {session?.user.role === "admin" && (
-            <Link href="/dashboard">Dashboard</Link>
+            <Link
+              href="/dashboard"
+              className="rounded-full bg-accent px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-accent/80"
+            >
+              Dashboard
+            </Link>
           )}
         </div>
 
         {/* search */}
         <div className="hidden flex-1 items-center justify-center md:flex">
-          <div className="flex w-full max-w-md items-center overflow-hidden rounded-full border border-ink/15 bg-card transition-colors focus-within:border-accent">
+          <div className="flex w-full max-w-md items-center overflow-hidden rounded-full border border-paper/15 bg-paper/10 transition-colors focus-within:border-accent">
             <input
               type="text"
               placeholder="Cerca prodotti…"
-              className="w-full bg-transparent px-4 py-2 text-sm text-ink outline-none placeholder:text-muted/60"
+              className="w-full bg-transparent px-4 py-2 text-sm text-paper outline-none placeholder:text-paper/40"
             />
-            <button className="px-4 py-2 text-xs font-medium uppercase tracking-[0.15em] text-muted transition-colors hover:text-accent">
+            <button className="px-4 py-2 text-xs font-medium uppercase tracking-[0.15em] text-paper/50 transition-colors hover:text-accent">
               Cerca
             </button>
           </div>

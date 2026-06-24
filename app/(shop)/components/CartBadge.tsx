@@ -12,7 +12,7 @@ export default async function CartBadge() {
     <Link
       href="/cart"
       aria-label="Carrello"
-      className="relative text-ink transition-colors hover:text-accent"
+      className="relative text-paper transition-colors hover:text-accent"
     >
       <ShoppingBag size={22} strokeWidth={1.6} />
       {count > 0 && (

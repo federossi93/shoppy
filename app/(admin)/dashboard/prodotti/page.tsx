@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getAllProducts } from "@/lib/products";
 import { getCategories } from "@/lib/categories";
@@ -13,6 +14,13 @@ export default async function ProdottiPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
+      <Link
+        href="/dashboard"
+        className="mb-6 inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-4 py-1.5 text-sm text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+      >
+        ← Dashboard
+      </Link>
+
       <header className="mb-8 flex items-center justify-between">
         <div>
           <p className="text-[11px] uppercase tracking-[0.3em] text-muted">

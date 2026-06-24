@@ -34,7 +34,7 @@ export default function UserMenu({ name }: UserMenuProps) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink"
+        className="flex items-center gap-1.5 text-sm text-paper/60 transition-colors hover:text-paper"
         aria-expanded={open}
         aria-haspopup="menu"
       >
