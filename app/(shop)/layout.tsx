@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { auth } from "@/auth";
-import { logout } from "@/app/actions/auth";
 import CartBadge from "./components/CartBadge";
+import UserMenu from "./components/UserMenu";
 
 export default async function ShopLayout({
   children,
@@ -21,7 +21,9 @@ export default async function ShopLayout({
           >
             Shoppy<span className="text-accent">.</span>
           </Link>
-          {session?.user.role === "admin" && (<Link href="/dashboard" >Dashboard</Link>) }
+          {session?.user.role === "admin" && (
+            <Link href="/dashboard">Dashboard</Link>
+          )}
         </div>
 
         {/* search */}
@@ -41,16 +43,7 @@ export default async function ShopLayout({
         {/* account + cart */}
         <div className="flex items-center gap-5">
           {session ? (
-            <>
-              <span className="hidden text-sm text-muted sm:inline">
-                Ciao! {session.user?.name}
-              </span>
-              <form action={logout}>
-                <button className="rounded-full border border-ink/20 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] text-ink transition-colors hover:border-accent hover:text-accent">
-                  Logout
-                </button>
-              </form>
-            </>
+            <UserMenu name={session.user.name ?? "Utente"} />
           ) : (
             <Link
               href="/login"
