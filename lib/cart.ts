@@ -181,6 +181,10 @@ export async function getCart(): Promise<CartView> {
   return { items, total };
 }
 
+export async function clearCart(userId: number): Promise<void> {
+  await writeUserLines(userId, []);
+}
+
 // fonde il carrello ospite (cookie) in quello dell'utente al login
 export async function mergeGuestCartIntoUser(userId: number): Promise<void> {
   const guest = await readGuestLines();
