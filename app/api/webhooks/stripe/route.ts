@@ -35,6 +35,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid userId in metadata" }, { status: 400 });
     }
 
+    // Check idempotenza: se l'ordine esiste già, risponde 200 silenziosamente
+    const existing = await prisma.order.findUnique({
+      where: { stripeSessionId: session.id },
+    });
+    if (existing) {
+      return NextResponse.json({ received: true });
+    }
+
     const expanded = await stripe.checkout.sessions.retrieve(session.id, {
       expand: ["line_items.data.price"],
     });

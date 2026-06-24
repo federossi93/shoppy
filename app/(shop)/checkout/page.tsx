@@ -1,33 +1,16 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { getCart } from "@/lib/cart";
-import stripe from "@/lib/stripe";
+import { createCheckoutSession } from "@/app/actions/checkout";
 
-export default async function Checkout() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
-
-  const cart = await getCart();
-  if (cart.items.length === 0) redirect("/cart");
-
-  const stripeSession = await stripe.checkout.sessions.create({
-    mode: "payment",
-    customer_email: session.user.email!,
-    line_items: cart.items.map((item) => ({
-      price_data: {
-        currency: "eur",
-        unit_amount: Math.round(item.price * 100),
-        product_data: { name: item.name },
-      },
-      quantity: item.quantity,
-    })),
-    shipping_address_collection: {
-      allowed_countries: ["IT", "DE", "FR", "ES", "GB", "NL", "BE", "AT", "CH"],
-    },
-    metadata: { userId: session.user.id },
-    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/checkout/cancel`,
-  });
-
-  redirect(stripeSession.url!);
+export default function Checkout() {
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-16 text-center">
+      <form action={createCheckoutSession}>
+        <button
+          type="submit"
+          className="rounded-full bg-accent px-8 py-3 text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-ink"
+        >
+          Procedi al pagamento
+        </button>
+      </form>
+    </main>
+  );
 }
