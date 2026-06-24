@@ -9,7 +9,7 @@ export default function Checkout() {
         href="/cart"
         className="mt-8 inline-block text-sm text-muted transition-colors hover:text-accent"
       >
-        ← Torna al carrello
+        &larr; Torna al carrello
       </Link>
     </main>
   );
