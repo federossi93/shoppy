@@ -57,7 +57,7 @@ export default async function OrdiniPage() {
                       )}
                     </div>
                     <p className="text-sm text-muted">{date}</p>
-                    <p className="text-sm text-ink/70">{articlesSummary}</p>
+                    <p className="text-sm text-muted">{articlesSummary}</p>
                   </div>
                   <span className="font-display text-xl font-light text-ink">
                     € {order.total.toFixed(2)}
