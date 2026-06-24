@@ -21,6 +21,7 @@ model User {
   lastName      String  @default("")
   acceptedTerms Boolean @default(false)
   cart          Cart?
+  orders        Order[]
 }
 
 
@@ -79,4 +80,30 @@ model ProductSpec {
   order     Int     @default(0)
   productId Int
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  user            User        @relation(fields: [userId], references: [id])
+  stripeSessionId String      @unique
+  status          String      @default("pending")
+  total           Float
+  shippingName    String?
+  shippingLine1   String?
+  shippingCity    String?
+  shippingPostal  String?
+  shippingCountry String?
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  name      String
+  price     Float
+  quantity  Int
 }
