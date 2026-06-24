@@ -54,7 +54,30 @@ export default async function ProductPage({
         </p>
 
         {product.description && (
-          <p className="leading-relaxed text-muted">{product.description}</p>
+          <div className="border-t border-ink/10 pt-5">
+            <p className="mb-2 text-[11px] uppercase tracking-[0.3em] text-muted">
+              Descrizione
+            </p>
+            <p className="leading-relaxed text-muted">{product.description}</p>
+          </div>
+        )}
+
+        {product.specs.length > 0 && (
+          <div className="border-t border-ink/10 pt-5">
+            <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-muted">
+              Dettagli e specifiche
+            </p>
+            <dl className="space-y-2">
+              {product.specs.map((spec) => (
+                <div key={spec.id} className="flex justify-between gap-4">
+                  <dt className="text-[11px] uppercase tracking-[0.2em] text-muted">
+                    {spec.key}
+                  </dt>
+                  <dd className="text-sm text-right text-ink">{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         )}
 
         <div className="mt-2 max-w-xs">
