@@ -26,12 +26,12 @@ export default function ImageCarousel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative aspect-square overflow-hidden rounded-2xl border border-ink/10 bg-paper">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-white p-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={images[current]}
           alt={alt}
-          className="h-full w-full object-cover"
+          className="h-full w-auto max-w-full object-contain"
         />
 
         {images.length > 1 && (

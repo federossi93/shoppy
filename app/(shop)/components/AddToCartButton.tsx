@@ -39,34 +39,29 @@ export default function AddToCartButton({
     );
   }
 
-  // già nel carrello → etichetta + stepper
+  // già nel carrello → stepper compatto, stessa altezza del bottone
   return (
-    <div className="flex items-center justify-between gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-paper">
-      <span className="text-xs font-medium uppercase tracking-[0.15em]">
-        Aggiunto al carrello
+    <div className="flex h-9.5 w-full items-center justify-between rounded-full bg-accent px-1.5 text-paper">
+      <button
+        type="button"
+        aria-label="Diminuisci quantità"
+        onClick={() => changeTo(optimisticQty - 1)}
+        className="flex h-7 w-7 items-center justify-center rounded-full bg-paper/20 text-base leading-none transition-colors hover:bg-paper/30"
+      >
+        −
+      </button>
+      <span className="text-sm font-medium tabular-nums">
+        {optimisticQty}
       </span>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-label="Diminuisci quantità"
-          onClick={() => changeTo(optimisticQty - 1)}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-paper/20 text-base leading-none transition-colors hover:bg-paper/30"
-        >
-          −
-        </button>
-        <span className="w-6 text-center text-sm font-medium tabular-nums">
-          {optimisticQty}
-        </span>
-        <button
-          type="button"
-          aria-label="Aumenta quantità"
-          disabled={optimisticQty >= stock}
-          onClick={() => changeTo(optimisticQty + 1)}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-paper/20 text-base leading-none transition-colors hover:bg-paper/30 disabled:opacity-40"
-        >
-          +
-        </button>
-      </div>
+      <button
+        type="button"
+        aria-label="Aumenta quantità"
+        disabled={optimisticQty >= stock}
+        onClick={() => changeTo(optimisticQty + 1)}
+        className="flex h-7 w-7 items-center justify-center rounded-full bg-paper/20 text-base leading-none transition-colors hover:bg-paper/30 disabled:opacity-40"
+      >
+        +
+      </button>
     </div>
   );
 }

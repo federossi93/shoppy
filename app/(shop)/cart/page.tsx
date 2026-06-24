@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
 import { getCart } from "@/lib/cart";
 import { updateCartItem, removeCartItem } from "@/app/actions/cart";
 
@@ -34,7 +35,7 @@ export default async function Cart() {
         <ul className="divide-y divide-ink/10">
           {items.map((item) => (
             <li key={item.productId} className="flex items-center gap-4 py-5">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-2">
+              <Link href={`/prodotti/${item.productId}`} className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-2">
                 {item.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -43,26 +44,38 @@ export default async function Cart() {
                     className="h-full w-auto max-w-full object-contain"
                   />
                 ) : null}
-              </div>
+              </Link>
 
               <div className="flex-1">
-                <p className="font-display text-lg font-light text-ink">
+                <Link href={`/prodotti/${item.productId}`} className="font-display text-lg font-light text-ink transition-colors hover:text-accent">
                   {item.name}
-                </p>
+                </Link>
                 <p className="text-sm text-muted">€ {item.price.toFixed(2)}</p>
               </div>
 
               <div className="flex items-center gap-2">
-                <form action={updateCartItem}>
-                  <input type="hidden" name="productId" value={item.productId} />
-                  <input type="hidden" name="quantity" value={item.quantity - 1} />
-                  <button
-                    className="h-8 w-8 rounded-full border border-ink/20 text-ink transition-colors hover:border-accent"
-                    aria-label="Diminuisci"
-                  >
-                    −
-                  </button>
-                </form>
+                {item.quantity === 1 ? (
+                  <form action={removeCartItem}>
+                    <input type="hidden" name="productId" value={item.productId} />
+                    <button
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/20 text-muted transition-colors hover:border-accent hover:text-accent"
+                      aria-label="Rimuovi articolo"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </form>
+                ) : (
+                  <form action={updateCartItem}>
+                    <input type="hidden" name="productId" value={item.productId} />
+                    <input type="hidden" name="quantity" value={item.quantity - 1} />
+                    <button
+                      className="h-8 w-8 rounded-full border border-ink/20 text-ink transition-colors hover:border-accent"
+                      aria-label="Diminuisci"
+                    >
+                      −
+                    </button>
+                  </form>
+                )}
                 <span className="w-8 text-center text-ink">{item.quantity}</span>
                 <form action={updateCartItem}>
                   <input type="hidden" name="productId" value={item.productId} />
@@ -76,10 +89,6 @@ export default async function Cart() {
                   </button>
                 </form>
               </div>
-
-              <p className="w-24 text-right text-ink">
-                € {item.subtotal.toFixed(2)}
-              </p>
 
               <form action={removeCartItem}>
                 <input type="hidden" name="productId" value={item.productId} />

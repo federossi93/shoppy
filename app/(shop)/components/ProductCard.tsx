@@ -19,9 +19,9 @@ export default function ProductCard({
   quantityInCart: number;
 }) {
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card">
+    <div className="group flex flex-col overflow-hidden rounded-2xl border border-ink/20 bg-card shadow-md">
       <Link href={`/prodotti/${product.id}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-paper">
+        <div className="relative flex h-44 w-full items-center justify-center overflow-hidden bg-white p-5">
           {quantityInCart > 0 && (
             <span className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-paper backdrop-blur">
               <ShoppingBag size={12} strokeWidth={2} />
@@ -33,7 +33,7 @@ export default function ProductCard({
             <img
               src={product.image}
               alt={product.name}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-sm text-muted">

@@ -34,6 +34,8 @@ export async function createProduct(
   prevState: unknown,
   formData: FormData,
 ): Promise<ProductFormState> {
+  await requireAdmin();
+
   const validatedFields = parseProductForm(formData);
 
   if (!validatedFields.success) {
@@ -60,6 +62,8 @@ export async function updateProduct(
   prevState: unknown,
   formData: FormData,
 ): Promise<ProductFormState> {
+  await requireAdmin();
+
   const validatedFields = parseProductForm(formData);
 
   if (!validatedFields.success) {

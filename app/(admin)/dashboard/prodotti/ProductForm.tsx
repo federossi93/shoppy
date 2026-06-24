@@ -42,9 +42,7 @@ export default function ProductForm({
 
   const specsDefaultValue =
     product?.specs
-      ?.slice()
-      .sort((a, b) => a.order - b.order)
-      .map((s) => `${s.key}: ${s.value}`)
+      ?.map((s) => `${s.key}: ${s.value}`)
       .join("\n") ?? "";
 
   return (
