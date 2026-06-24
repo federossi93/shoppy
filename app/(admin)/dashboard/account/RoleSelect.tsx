@@ -19,12 +19,18 @@ type Props = {
 export default function RoleSelect({ userId, currentRole, disabled, userName }: Props) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(currentRole);
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
     startTransition(async () => {
-      await changeUserRole(userId, selected);
-      setOpen(false);
+      try {
+        await changeUserRole(userId, selected);
+        setError(null);
+        setOpen(false);
+      } catch {
+        setError("Si è verificato un errore. Riprova.");
+      }
     });
   }
 
@@ -60,9 +66,13 @@ export default function RoleSelect({ userId, currentRole, disabled, userName }: 
               ))}
             </select>
 
+            {error && (
+              <p className="mt-3 text-xs text-red-600">{error}</p>
+            )}
+
             <div className="mt-6 flex justify-end gap-3">
               <button
-                onClick={() => { setOpen(false); setSelected(currentRole); }}
+                onClick={() => { setError(null); setOpen(false); setSelected(currentRole); }}
                 className="rounded-full border border-ink/20 px-4 py-1.5 text-sm text-ink transition-colors hover:border-ink"
               >
                 Annulla
