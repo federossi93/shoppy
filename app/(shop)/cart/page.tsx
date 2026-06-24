@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { getCart } from "@/lib/cart";
 import { updateCartItem, removeCartItem } from "@/app/actions/cart";
+import { createCheckoutSession } from "@/app/actions/checkout";
 
 export default async function Cart() {
   const { items, total } = await getCart();
@@ -123,12 +124,14 @@ export default async function Cart() {
             </span>
           </div>
 
-          <Link
-            href="/checkout"
-            className="mt-6 block w-full rounded-full bg-accent py-2.5 text-center text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-ink"
-          >
-            Procedi all&apos;ordine
-          </Link>
+          <form action={createCheckoutSession}>
+            <button
+              type="submit"
+              className="mt-6 block w-full rounded-full bg-accent py-2.5 text-center text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-ink"
+            >
+              Procedi all&apos;ordine
+            </button>
+          </form>
 
           <Link
             href="/"

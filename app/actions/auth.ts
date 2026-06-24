@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { signIn, signOut } from "@/auth";
 import { AuthError } from "next-auth";
@@ -27,7 +27,7 @@ export async function login(
       redirect: false,
     });
   } catch (error) {
-    // su credenziali errate signIn lancia un AuthError → mostriamo il messaggio
+    // su credenziali errate signIn lancia un AuthError â†’ mostriamo il messaggio
     if (error instanceof AuthError) {
       return { error: "Email o password non corretti" };
     }
@@ -45,7 +45,7 @@ export async function login(
     store.delete("guest_cart");
   }
 
-  redirect("/cart");
+  redirect("/");
 }
 
 type RegisterState = {
@@ -72,7 +72,7 @@ export async function register(
     terms: formData.get("terms"),
   });
 
-  // se la validazione fallisce → ritorna gli errori e fermati
+  // se la validazione fallisce â†’ ritorna gli errori e fermati
   if (!validatedFields.success) {
     return {
       errors: z.flattenError(validatedFields.error).fieldErrors,
@@ -94,13 +94,13 @@ export async function register(
       },
     });
   } catch (error) {
-    // P2002 = violazione di un campo @unique (qui: email già registrata)
+    // P2002 = violazione di un campo @unique (qui: email giÃ  registrata)
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
       return {
-        errors: { email: ["Questa email è già registrata"] },
+        errors: { email: ["Questa email Ã¨ giÃ  registrata"] },
       };
     }
     throw error;
@@ -112,3 +112,4 @@ export async function register(
 export async function logout() {
   await signOut({ redirectTo: "/" });
 }
+
