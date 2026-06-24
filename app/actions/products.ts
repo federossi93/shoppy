@@ -5,6 +5,7 @@ import { z } from "zod";
 import { productSchema } from "@/lib/validations";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth-guard";
+import { parseSpecs } from "@/lib/specs";
 
 export type ProductFormState = {
   errors?: {
@@ -18,7 +19,6 @@ export type ProductFormState = {
   success?: boolean;
 };
 
-// estrae e valida i campi prodotto dal FormData (riusato da create e update)
 function parseProductForm(formData: FormData) {
   return productSchema.safeParse({
     name: formData.get("name"),
@@ -40,7 +40,14 @@ export async function createProduct(
     return { errors: z.flattenError(validatedFields.error).fieldErrors };
   }
 
-  await prisma.product.create({ data: validatedFields.data });
+  const specs = parseSpecs((formData.get("specs") as string | null) ?? "");
+
+  await prisma.product.create({
+    data: {
+      ...validatedFields.data,
+      specs: { create: specs },
+    },
+  });
 
   revalidatePath("/dashboard/prodotti");
   revalidatePath("/");
@@ -59,10 +66,18 @@ export async function updateProduct(
     return { errors: z.flattenError(validatedFields.error).fieldErrors };
   }
 
-  await prisma.product.update({
-    where: { id },
-    data: validatedFields.data,
-  });
+  const specs = parseSpecs((formData.get("specs") as string | null) ?? "");
+
+  await prisma.$transaction([
+    prisma.productSpec.deleteMany({ where: { productId: id } }),
+    prisma.product.update({
+      where: { id },
+      data: {
+        ...validatedFields.data,
+        specs: { create: specs },
+      },
+    }),
+  ]);
 
   revalidatePath("/dashboard/prodotti");
   revalidatePath("/");
@@ -72,7 +87,6 @@ export async function updateProduct(
 
 export type DeleteProductState = { success?: boolean };
 
-// removeProduct: il select "mode" decide se disattivare (soft) o eliminare (hard)
 export async function removeProduct(
   id: number,
   prevState: unknown,
@@ -97,7 +111,6 @@ export async function removeProduct(
   return { success: true };
 }
 
-// reactivateProduct: rimette il prodotto nello shop (active = true)
 export async function reactivateProduct(
   id: number,
   _formData: FormData,
