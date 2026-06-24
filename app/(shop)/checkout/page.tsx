@@ -1,16 +1,33 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { getCart } from "@/lib/cart";
+import stripe from "@/lib/stripe";
 
-export default function Checkout() {
-  return (
-    <main className="mx-auto max-w-2xl px-6 py-16 text-center">
-      <h1 className="font-display text-3xl font-light text-ink">Checkout</h1>
-      <p className="mt-4 text-muted">Funzionalità in arrivo.</p>
-      <Link
-        href="/cart"
-        className="mt-8 inline-block text-sm text-muted transition-colors hover:text-accent"
-      >
-        &larr; Torna al carrello
-      </Link>
-    </main>
-  );
+export default async function Checkout() {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+
+  const cart = await getCart();
+  if (cart.items.length === 0) redirect("/cart");
+
+  const stripeSession = await stripe.checkout.sessions.create({
+    mode: "payment",
+    customer_email: session.user.email!,
+    line_items: cart.items.map((item) => ({
+      price_data: {
+        currency: "eur",
+        unit_amount: Math.round(item.price * 100),
+        product_data: { name: item.name },
+      },
+      quantity: item.quantity,
+    })),
+    shipping_address_collection: {
+      allowed_countries: ["IT", "DE", "FR", "ES", "GB", "NL", "BE", "AT", "CH"],
+    },
+    metadata: { userId: session.user.id },
+    success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/checkout/cancel`,
+  });
+
+  redirect(stripeSession.url!);
 }
