@@ -20,6 +20,7 @@ model User {
   firstName     String  @default("")
   lastName      String  @default("")
   acceptedTerms Boolean @default(false)
+  createdAt     DateTime @default(now())
   cart          Cart?
   orders        Order[]
 }
