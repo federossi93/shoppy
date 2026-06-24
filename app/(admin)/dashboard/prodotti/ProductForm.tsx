@@ -12,6 +12,7 @@ type Product = {
   description: string | null;
   image: string | null;
   categoryId: number | null;
+  specs?: { key: string; value: string; order: number }[];
 };
 
 const inputClass =
@@ -35,10 +36,16 @@ export default function ProductForm({
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
 
-  // a operazione riuscita: chiudi la modale
   useEffect(() => {
     if (state?.success) onSuccess();
   }, [state, onSuccess]);
+
+  const specsDefaultValue =
+    product?.specs
+      ?.slice()
+      .sort((a, b) => a.order - b.order)
+      .map((s) => `${s.key}: ${s.value}`)
+      .join("\n") ?? "";
 
   return (
     <form action={formAction} className="space-y-4">
@@ -134,6 +141,20 @@ export default function ProductForm({
           name="image"
           type="text"
           defaultValue={product?.image ?? ""}
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="specs" className={labelClass}>
+          Specifiche
+        </label>
+        <textarea
+          id="specs"
+          name="specs"
+          rows={4}
+          defaultValue={specsDefaultValue}
+          placeholder={"Materiale: Alluminio\nPeso: 1.2 kg\nColore: Nero"}
           className={inputClass}
         />
       </div>

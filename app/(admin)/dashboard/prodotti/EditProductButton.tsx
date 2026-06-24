@@ -15,6 +15,7 @@ type Product = {
   description: string | null;
   image: string | null;
   categoryId: number | null;
+  specs: { key: string; value: string; order: number }[];
 };
 
 export default function EditProductButton({
