@@ -30,7 +30,7 @@ export default async function OrdiniPage() {
           </Link>
         </div>
       ) : (
-        <ul className="divide-y divide-ink/10">
+        <ul className="space-y-4">
           {orders.map((order) => {
             const ref = order.stripeSessionId.slice(-8).toUpperCase();
             const date = new Date(order.createdAt).toLocaleDateString("it-IT", {
@@ -43,8 +43,9 @@ export default async function OrdiniPage() {
               .join(", ");
 
             return (
-              <li key={order.id} className="py-6">
-                <div className="flex items-start justify-between gap-4">
+              <li key={order.id} className="relative rounded-xl bg-white px-6 py-5 shadow-sm">
+                <Link href={`/ordini/${order.id}`} className="absolute inset-0 z-0 rounded-xl" aria-label={`Dettaglio ordine #${ref}`} />
+                <div className="flex items-start gap-4">
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-3">
                       <span className="font-display text-lg font-light text-ink">
@@ -59,9 +60,26 @@ export default async function OrdiniPage() {
                     <p className="text-sm text-muted">{date}</p>
                     <p className="text-sm text-muted">{articlesSummary}</p>
                   </div>
-                  <span className="font-display text-xl font-light text-ink">
-                    € {order.total.toFixed(2)}
-                  </span>
+                  <div className="flex items-start justify-end">
+                    <span className="font-display text-xl font-light text-ink">
+                      € {order.total.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="relative z-10 flex w-44 flex-col gap-2">
+                    {(["Traccia il pacco", "Reso o sostituzione", "Scarica la fattura"] as const).map((label) => (
+                      <button
+                        key={label}
+                        disabled
+                        className={`w-full rounded-md px-3 py-1.5 text-xs transition-colors disabled:cursor-default ${
+                          label === "Traccia il pacco"
+                            ? "bg-accent text-paper hover:bg-accent/90"
+                            : "border border-ink/20 text-ink/70 hover:border-ink/50 hover:bg-ink/5"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </li>
             );
