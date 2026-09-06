@@ -1,16 +1,17 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
 import RoleSelect from "./RoleSelect";
 
 const roleBadge: Record<string, string> = {
   admin: "bg-accent text-paper",
+  recruiter: "bg-graphite text-paper",
   vendor: "bg-indigo-500 text-white",
   user: "border border-ink/20 text-muted",
 };
 
 const roleLabel: Record<string, string> = {
   admin: "Admin",
+  recruiter: "Recruiter",
   vendor: "Vendor",
   user: "Utente",
 };
@@ -32,21 +33,17 @@ export default async function AccountPage() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <Link
-        href="/dashboard"
-        className="mb-6 inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-4 py-1.5 text-sm text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
-      >
-        ← Dashboard
-      </Link>
-
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="mb-8">
         <p className="text-[11px] uppercase tracking-[0.3em] text-muted">Admin</p>
-        <h1 className="mt-1 font-display text-3xl font-light text-ink">Account</h1>
+        <h1 className="mt-1 font-display text-3xl font-light text-ink">Utenti</h1>
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-ink/10 bg-card">
-        <table className="w-full text-left text-sm">
+      <p className="mb-3 text-xs text-muted sm:hidden">
+        Scorri la tabella per vedere ruoli e azioni →
+      </p>
+      <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-card">
+        <table className="min-w-[58rem] w-full text-left text-sm">
           <thead className="border-b border-ink/10 text-[11px] uppercase tracking-[0.15em] text-muted">
             <tr>
               <th className="px-5 py-3 font-medium">Nome</th>
@@ -87,8 +84,9 @@ export default async function AccountPage() {
                     <RoleSelect
                       userId={user.id}
                       currentRole={user.role}
-                      disabled={isSelf}
+                      disabled={isSelf || user.role === "admin"}
                       userName={name}
+                      canAssignAdmin={session.user.role === "admin"}
                     />
                   </td>
                 </tr>

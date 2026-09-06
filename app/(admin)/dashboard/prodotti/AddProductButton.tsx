@@ -18,7 +18,7 @@ export default function AddProductButton({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="rounded-full bg-accent px-5 py-2 text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-ink"
+        className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-xs font-medium uppercase tracking-[0.15em] text-paper shadow-sm transition-all hover:-translate-y-0.5 hover:bg-ink hover:shadow-md active:translate-y-0"
       >
         + Aggiungi
       </button>

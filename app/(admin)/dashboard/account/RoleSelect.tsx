@@ -14,9 +14,10 @@ type Props = {
   currentRole: string;
   disabled: boolean;
   userName: string;
+  canAssignAdmin: boolean;
 };
 
-export default function RoleSelect({ userId, currentRole, disabled, userName }: Props) {
+export default function RoleSelect({ userId, currentRole, disabled, userName, canAssignAdmin }: Props) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(currentRole);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export default function RoleSelect({ userId, currentRole, disabled, userName }: 
       <button
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="rounded-full border border-ink/20 bg-white px-4 py-1.5 text-sm text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
+        className="admin-action normal-case tracking-normal"
       >
         Modifica ruolo
       </button>
@@ -59,7 +60,12 @@ export default function RoleSelect({ userId, currentRole, disabled, userName }: 
               onChange={(e) => setSelected(e.target.value)}
               className="mt-4 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-accent"
             >
-              {ROLES.map((r) => (
+              {currentRole === "recruiter" && (
+                <option value="recruiter" disabled>
+                  Recruiter
+                </option>
+              )}
+              {ROLES.filter((role) => canAssignAdmin || role.value !== "admin").map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}
                 </option>

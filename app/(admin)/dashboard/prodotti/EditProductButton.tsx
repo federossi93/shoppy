@@ -34,7 +34,7 @@ export default function EditProductButton({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="text-xs uppercase tracking-[0.15em] text-ink transition-colors hover:text-accent"
+        className="admin-action"
       >
         Modifica
       </button>

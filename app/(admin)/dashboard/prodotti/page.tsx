@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getAllProducts } from "@/lib/products";
 import { getCategories } from "@/lib/categories";
@@ -13,15 +12,8 @@ export default async function ProdottiPage() {
   const categories = await getCategories();
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <Link
-        href="/dashboard"
-        className="mb-6 inline-flex items-center gap-2 rounded-full border border-ink/20 bg-white px-4 py-1.5 text-sm text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
-      >
-        ← Dashboard
-      </Link>
-
-      <header className="mb-8 flex items-center justify-between">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div>
           <p className="text-[11px] uppercase tracking-[0.3em] text-muted">
             Catalogo
@@ -33,8 +25,11 @@ export default async function ProdottiPage() {
         <AddProductButton categories={categories} />
       </header>
 
-      <div className="overflow-hidden rounded-2xl border border-ink/10 bg-card">
-        <table className="w-full text-left text-sm">
+      <p className="mb-3 text-xs text-muted sm:hidden">
+        Scorri la tabella per vedere tutte le azioni →
+      </p>
+      <div className="overflow-x-auto rounded-2xl border border-ink/10 bg-card">
+        <table className="min-w-[52rem] w-full text-left text-sm">
           <thead className="border-b border-ink/10 text-[11px] uppercase tracking-[0.15em] text-muted">
             <tr>
               <th className="px-5 py-3 font-medium">Nome</th>
@@ -68,7 +63,7 @@ export default async function ProdottiPage() {
                   {product.category?.name ?? "—"}
                 </td>
                 <td className="px-5 py-4 text-right">
-                  <div className="flex items-center justify-end gap-4">
+                  <div className="flex items-center justify-end gap-2">
                     {product.active ? (
                       <EditProductButton
                         product={product}
@@ -78,7 +73,7 @@ export default async function ProdottiPage() {
                       <form action={reactivateProduct.bind(null, product.id)}>
                         <button
                           type="submit"
-                          className="text-xs uppercase tracking-[0.15em] text-ink transition-colors hover:text-accent"
+                          className="admin-action"
                         >
                           Riattiva
                         </button>

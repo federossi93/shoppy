@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import stripe from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 
 export default async function CheckoutSuccess({
   searchParams,
@@ -10,14 +10,16 @@ export default async function CheckoutSuccess({
   const { session_id } = await searchParams;
   if (!session_id) redirect("/");
 
-  let session: Awaited<ReturnType<typeof stripe.checkout.sessions.retrieve>>;
-  try {
-    session = await stripe.checkout.sessions.retrieve(session_id, {
-      expand: ["line_items.data.price"],
-    });
-  } catch {
-    redirect("/");
-  }
+  const session = await (async () => {
+    try {
+      return await getStripe().checkout.sessions.retrieve(session_id, {
+        expand: ["line_items.data.price"],
+      });
+    } catch {
+      return null;
+    }
+  })();
+  if (!session) redirect("/");
 
   const items = session.line_items?.data ?? [];
   const shipping = session.collected_information?.shipping_details;

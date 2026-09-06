@@ -160,7 +160,7 @@ export default function ProductForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-accent py-3 text-sm font-medium tracking-wide text-paper transition-colors hover:bg-ink disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-accent px-5 text-sm font-medium tracking-wide text-paper transition-colors hover:bg-ink disabled:opacity-60"
       >
         {pending ? "Salvataggio…" : "Salva"}
       </button>

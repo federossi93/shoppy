@@ -27,6 +27,85 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-hanken), system-ui, sans-serif;
+  background-image: radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.45), transparent 24rem);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+.admin-nav-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: none;
+  align-items: center;
+  border-radius: 999px;
+  padding-inline: 1rem;
+  color: rgb(243 239 230 / 0.62);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.admin-nav-link:hover {
+  background: rgb(243 239 230 / 0.1);
+  color: var(--paper);
+}
+
+.admin-action {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(26 23 20 / 0.18);
+  border-radius: 999px;
+  background: var(--card);
+  padding-inline: 0.9rem;
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: border-color 160ms ease, background-color 160ms ease,
+    color 160ms ease, transform 160ms ease;
+}
+
+.admin-action:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.admin-action:active {
+  transform: translateY(1px);
+}
+
+.admin-action--danger {
+  border-color: rgb(214 69 31 / 0.28);
+  color: var(--accent);
+}
+
+.admin-action--danger:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.admin-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 @keyframes fade-up {
@@ -42,4 +121,18 @@ body {
 
 .fade-up {
   animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

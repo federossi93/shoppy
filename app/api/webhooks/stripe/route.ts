@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import stripe from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import prisma from "@/lib/prisma";
 import { clearCart } from "@/lib/cart";
 
@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
 
   let event: Stripe.Event;
   try {
+    const stripe = getStripe();
     event = stripe.webhooks.constructEvent(
       body,
       sig,
@@ -27,6 +28,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (event.type === "checkout.session.completed") {
+    const stripe = getStripe();
     const completedEvent = event as Stripe.CheckoutSessionCompletedEvent;
     const session = completedEvent.data.object;
 

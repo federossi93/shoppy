@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shoppy
 
-## Getting Started
+Concept store full-stack pensato come progetto portfolio: catalogo filtrabile,
+carrello, checkout Stripe e dashboard per prodotti, ordini e utenti.
 
-First, run the development server:
+## Funzionalità
+
+- catalogo responsive con ricerca, filtri, ordinamento e carosello;
+- autenticazione e carrello persistente;
+- checkout Stripe in modalità test con ordini creati via webhook;
+- dashboard con gestione catalogo, stato degli ordini e ruoli;
+- ruolo `recruiter` dimostrativo, senza permessi sugli account admin.
+
+## Stack
+
+Next.js 16, React 19, TypeScript, Tailwind CSS, Prisma, SQLite, NextAuth e Stripe.
+
+## Avvio locale
 
 ```bash
+npm install
+cp .env.example .env
+npx prisma migrate deploy
+npx prisma db seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Apri [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Genera `AUTH_SECRET` con:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+openssl rand -base64 32
+```
 
-## Learn More
+Le variabili `RECRUITER_EMAIL` e `RECRUITER_PASSWORD` sono facoltative: se
+valorizzate prima del seed, creano l'account dimostrativo.
 
-To learn more about Next.js, take a look at the following resources:
+## Stripe in locale
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Usa esclusivamente chiavi sandbox. Inserisci `STRIPE_SECRET_KEY` nel file
+ambiente, quindi avvia il forwarding degli eventi:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+stripe login
+stripe listen --events checkout.session.completed \
+  --forward-to localhost:3000/api/webhooks/stripe
+```
 
-## Deploy on Vercel
+Copia il valore `whsec_...` mostrato dalla CLI in `STRIPE_WEBHOOK_SECRET` e
+riavvia il server. I file `.env*` reali sono ignorati da Git.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Verifiche
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run test:run
+npm run lint
+npm run build
+```

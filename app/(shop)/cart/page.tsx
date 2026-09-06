@@ -4,8 +4,15 @@ import { getCart } from "@/lib/cart";
 import { updateCartItem, removeCartItem } from "@/app/actions/cart";
 import { createCheckoutSession } from "@/app/actions/checkout";
 
-export default async function Cart() {
-  const { items, total } = await getCart();
+export default async function Cart({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const [{ checkout }, { items, total }] = await Promise.all([
+    searchParams,
+    getCart(),
+  ]);
 
   if (items.length === 0) {
     return (
@@ -30,6 +37,20 @@ export default async function Cart() {
       <h1 className="mb-8 font-display text-3xl font-light text-ink">
         Carrello
       </h1>
+
+      {checkout === "unavailable" && (
+        <p
+          role="alert"
+          className="mb-6 rounded-2xl border border-accent/30 bg-accent/5 px-5 py-4 text-sm text-ink"
+        >
+          Il pagamento è temporaneamente non disponibile. Il tuo carrello è al sicuro.
+          {process.env.NODE_ENV === "development" && (
+            <span className="block text-muted">
+              Per provarlo in locale, configura STRIPE_SECRET_KEY nel file .env.local.
+            </span>
+          )}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px]">
         {/* Lista articoli */}

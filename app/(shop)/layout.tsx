@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { auth } from "@/auth";
 import CartBadge from "./components/CartBadge";
+import SearchForm from "./components/SearchForm";
 import UserMenu from "./components/UserMenu";
+import { hasDashboardAccess } from "@/lib/roles";
 
 export default async function ShopLayout({
   children,
@@ -11,57 +14,74 @@ export default async function ShopLayout({
   const session = await auth();
 
   return (
-    <div>
-      <nav className="sticky top-0 z-50 flex h-16 items-center justify-between gap-6 border-b border-paper/10 bg-graphite px-6 backdrop-blur">
-        {/* brand */}
-        <div className="flex items-center gap-5">
-          <Link
-            href="/"
-            className="font-display text-2xl font-light tracking-tight text-paper"
-          >
-            Shoppy<span className="text-accent">.</span>
-          </Link>
-          {session?.user.role === "admin" && (
-            <Link
-              href="/dashboard"
-              className="rounded-full bg-accent px-4 py-1.5 text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-accent/80"
-            >
-              Dashboard
-            </Link>
-          )}
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-50 border-b border-paper/10 bg-graphite/95 text-paper backdrop-blur-xl">
+        <div className="hidden border-b border-paper/10 px-6 py-2 text-center text-[10px] uppercase tracking-[0.24em] text-paper/55 sm:block">
+          Spedizione gratuita da 100 € · Resi entro 30 giorni
         </div>
-
-        {/* search */}
-        <div className="hidden flex-1 items-center justify-center md:flex">
-          <div className="flex w-full max-w-md items-center overflow-hidden rounded-full border border-paper/15 bg-paper/10 transition-colors focus-within:border-accent">
-            <input
-              type="text"
-              placeholder="Cerca prodotti…"
-              className="w-full bg-transparent px-4 py-2 text-sm text-paper outline-none placeholder:text-paper/40"
-            />
-            <button className="px-4 py-2 text-xs font-medium uppercase tracking-[0.15em] text-paper/50 transition-colors hover:text-accent">
-              Cerca
-            </button>
+        <nav className="mx-auto grid min-h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)_minmax(0,1fr)]">
+          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-6">
+            <Link
+              href="/"
+              className="font-display text-2xl font-light tracking-tight text-paper sm:text-[1.7rem]"
+            >
+              Shoppy<span className="text-accent">.</span>
+            </Link>
+            <Link
+              href="/#prodotti"
+              className="hidden min-h-11 items-center text-xs uppercase tracking-[0.16em] text-paper/55 transition-colors hover:text-paper md:inline-flex"
+            >
+              Prodotti
+            </Link>
+            {hasDashboardAccess(session?.user.role) && (
+              <Link
+                href="/dashboard"
+                className="hidden rounded-full border border-paper/20 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:border-accent hover:text-accent sm:inline-flex"
+              >
+                Dashboard
+              </Link>
+            )}
           </div>
-        </div>
 
-        {/* account + cart */}
-        <div className="flex items-center gap-5">
-          {session ? (
-            <UserMenu name={session.user.name ?? "Utente"} />
-          ) : (
-            <Link
-              href="/login"
-              className="rounded-full bg-accent px-5 py-1.5 text-xs font-medium uppercase tracking-[0.15em] text-paper transition-colors hover:bg-ink"
-            >
-              Login
-            </Link>
-          )}
+          <div className="col-span-2 col-start-1 row-start-2 w-full lg:col-span-1 lg:col-start-2 lg:row-start-1">
+            <Suspense fallback={<div className="min-h-11" />}>
+              <SearchForm />
+            </Suspense>
+          </div>
 
-          <CartBadge />
-        </div>
-      </nav>
+          <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end sm:gap-4 lg:col-start-3">
+            {session ? (
+              <UserMenu name={session.user.name ?? "Utente"} />
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[10px] font-medium uppercase tracking-[0.16em] text-paper transition-colors hover:bg-paper hover:text-ink"
+              >
+                Accedi
+              </Link>
+            )}
+
+            <CartBadge />
+          </div>
+        </nav>
+      </header>
       {children}
+      <footer className="border-t border-ink/10 px-5 py-10 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-display text-2xl font-light text-ink">
+              Shoppy<span className="text-accent">.</span>
+            </p>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+              Una selezione indipendente di oggetti quotidiani, scelti per forma,
+              materia e durata.
+            </p>
+          </div>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
+            Concept store · Portfolio project · 2026
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

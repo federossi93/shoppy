@@ -38,7 +38,7 @@ export default function StatusButton({
       <button
         onClick={handleClick}
         disabled={isPending}
-        className="rounded-full border border-ink/20 bg-white px-3 py-1 text-xs text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper disabled:opacity-40"
+        className="admin-action normal-case tracking-normal"
       >
         {isPending ? "…" : label}
       </button>

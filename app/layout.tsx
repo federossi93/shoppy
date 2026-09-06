@@ -13,15 +13,19 @@ const hanken = Schibsted_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Shoppy",
-  description: "Boutique commerce",
+  title: "Shoppy — Curated Objects",
+  description: "Oggetti scelti per spazi contemporanei.",
 };
 
-export default function RootLayout({children,}: Readonly<{children: React.ReactNode;}>) {
-
-
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${hanken.variable}`}>
+    <html
+      lang="it"
+      data-scroll-behavior="smooth"
+      className={`${fraunces.variable} ${hanken.variable}`}
+    >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -86,7 +86,7 @@ export default function DeleteProductButton({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="text-xs uppercase tracking-[0.15em] text-muted transition-colors hover:text-accent"
+        className="admin-action admin-action--danger"
       >
         Elimina
       </button>

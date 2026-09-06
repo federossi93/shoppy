@@ -115,10 +115,7 @@ export async function removeProduct(
   return { success: true };
 }
 
-export async function reactivateProduct(
-  id: number,
-  _formData: FormData,
-): Promise<void> {
+export async function reactivateProduct(id: number): Promise<void> {
   await requireAdmin();
 
   await prisma.product.update({
