@@ -2,14 +2,34 @@ import { requireAdmin } from "@/lib/auth-guard";
 import { getAllProducts } from "@/lib/products";
 import { getCategories } from "@/lib/categories";
 import { reactivateProduct } from "@/app/actions/products";
+import { getSearchParam, type SearchParams } from "@/lib/search-params";
+import AdminFilters from "../AdminFilters";
 import AddProductButton from "./AddProductButton";
 import EditProductButton from "./EditProductButton";
 import DeleteProductButton from "./DeleteProductButton";
 
-export default async function ProdottiPage() {
+const STATUSES = ["active", "inactive"] as const;
+const STOCK = ["available", "out"] as const;
+
+export default async function ProdottiPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   await requireAdmin();
-  const products = await getAllProducts();
+  const params = await searchParams;
+  const query = getSearchParam(params, "q");
+  const category = getSearchParam(params, "category");
+  const status = getSearchParam(params, "status", STATUSES);
+  const stock = getSearchParam(params, "stock", STOCK);
   const categories = await getCategories();
+  const selectedCategory = categories.find(({ id }) => String(id) === category);
+  const products = await getAllProducts({
+    name: query ? { contains: query } : undefined,
+    categoryId: selectedCategory?.id,
+    active: status === "active" ? true : status === "inactive" ? false : undefined,
+    stock: stock === "available" ? { gt: 0 } : stock === "out" ? { lte: 0 } : undefined,
+  });
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -24,6 +44,36 @@ export default async function ProdottiPage() {
         </div>
         <AddProductButton categories={categories} />
       </header>
+
+      <AdminFilters
+        action="/dashboard/prodotti"
+        query={query}
+        placeholder="Cerca prodotto per nome…"
+        results={`${products.length} ${products.length === 1 ? "prodotto" : "prodotti"}`}
+        filters={[
+          {
+            name: "category",
+            label: "Categoria",
+            value: selectedCategory ? category : undefined,
+            options: [
+              ["", "Tutte le categorie"],
+              ...categories.map((item) => [String(item.id), item.name] as const),
+            ],
+          },
+          {
+            name: "status",
+            label: "Stato",
+            value: status,
+            options: [["", "Tutti gli stati"], ["active", "Attivi"], ["inactive", "Disattivati"]],
+          },
+          {
+            name: "stock",
+            label: "Disponibilità",
+            value: stock,
+            options: [["", "Qualsiasi stock"], ["available", "Disponibili"], ["out", "Esauriti"]],
+          },
+        ]}
+      />
 
       <p className="mb-3 text-xs text-muted sm:hidden">
         Scorri la tabella per vedere tutte le azioni →
@@ -88,7 +138,9 @@ export default async function ProdottiPage() {
             {products.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-5 py-10 text-center text-muted">
-                  Nessun prodotto. Aggiungine uno.
+                  {query || selectedCategory || status || stock
+                    ? "Nessun prodotto corrisponde ai filtri."
+                    : "Nessun prodotto. Aggiungine uno."}
                 </td>
               </tr>
             )}

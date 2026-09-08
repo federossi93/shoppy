@@ -1,5 +1,7 @@
 import { requireAdmin } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
+import { getSearchParam, type SearchParams } from "@/lib/search-params";
+import AdminFilters from "../AdminFilters";
 import RoleSelect from "./RoleSelect";
 
 const roleBadge: Record<string, string> = {
@@ -16,11 +18,30 @@ const roleLabel: Record<string, string> = {
   user: "Utente",
 };
 
-export default async function AccountPage() {
+const ROLES = ["admin", "recruiter", "vendor", "user"] as const;
+
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const session = await requireAdmin();
   const currentUserId = parseInt(session.user.id, 10);
+  const params = await searchParams;
+  const query = getSearchParam(params, "q");
+  const role = getSearchParam(params, "role", ROLES);
 
   const users = await prisma.user.findMany({
+    where: {
+      role,
+      OR: query
+        ? [
+            { firstName: { contains: query } },
+            { lastName: { contains: query } },
+            { email: { contains: query } },
+          ]
+        : undefined,
+    },
     orderBy: { id: "asc" },
     select: {
       id: true,
@@ -38,6 +59,27 @@ export default async function AccountPage() {
         <p className="text-[11px] uppercase tracking-[0.3em] text-muted">Admin</p>
         <h1 className="mt-1 font-display text-3xl font-light text-ink">Utenti</h1>
       </header>
+
+      <AdminFilters
+        action="/dashboard/account"
+        query={query}
+        placeholder="Cerca nome o email…"
+        results={`${users.length} ${users.length === 1 ? "utente" : "utenti"}`}
+        filters={[
+          {
+            name: "role",
+            label: "Ruolo",
+            value: role,
+            options: [
+              ["", "Tutti i ruoli"],
+              ["admin", "Admin"],
+              ["recruiter", "Recruiter"],
+              ["vendor", "Vendor"],
+              ["user", "Utenti"],
+            ],
+          },
+        ]}
+      />
 
       <p className="mb-3 text-xs text-muted sm:hidden">
         Scorri la tabella per vedere ruoli e azioni →
@@ -96,7 +138,9 @@ export default async function AccountPage() {
             {users.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-5 py-10 text-center text-muted">
-                  Nessun utente registrato.
+                  {query || role
+                    ? "Nessun utente corrisponde ai filtri."
+                    : "Nessun utente registrato."}
                 </td>
               </tr>
             )}

@@ -1,23 +1,47 @@
 import { requireAdmin } from "@/lib/auth-guard";
 import prisma from "@/lib/prisma";
+import { getSearchParam, type SearchParams } from "@/lib/search-params";
+import AdminFilters from "../AdminFilters";
 import StatusButton from "./StatusButton";
 
 const statusBadge: Record<string, string> = {
+  pending: "border border-ink/20 text-muted",
   paid: "bg-accent text-paper",
   spedito: "bg-blue-500 text-white",
   consegnato: "bg-green-600 text-white",
 };
 
 const statusLabel: Record<string, string> = {
+  pending: "In attesa",
   paid: "Pagato",
   spedito: "Spedito",
   consegnato: "Consegnato",
 };
 
-export default async function OrdiniAdminPage() {
+const STATUSES = ["pending", "paid", "spedito", "consegnato"] as const;
+
+export default async function OrdiniAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   await requireAdmin();
+  const params = await searchParams;
+  const query = getSearchParam(params, "q")?.replace(/^#/, "");
+  const status = getSearchParam(params, "status", STATUSES);
 
   const orders = await prisma.order.findMany({
+    where: {
+      status,
+      OR: query
+        ? [
+            { stripeSessionId: { contains: query } },
+            { user: { is: { email: { contains: query } } } },
+            { user: { is: { firstName: { contains: query } } } },
+            { user: { is: { lastName: { contains: query } } } },
+          ]
+        : undefined,
+    },
     include: { items: true, user: true },
     orderBy: { createdAt: "desc" },
   });
@@ -28,6 +52,27 @@ export default async function OrdiniAdminPage() {
         <p className="text-[11px] uppercase tracking-[0.3em] text-muted">Admin</p>
         <h1 className="mt-1 font-display text-3xl font-light text-ink">Ordini</h1>
       </header>
+
+      <AdminFilters
+        action="/dashboard/ordini"
+        query={query}
+        placeholder="Cerca riferimento o cliente…"
+        results={`${orders.length} ${orders.length === 1 ? "ordine" : "ordini"}`}
+        filters={[
+          {
+            name: "status",
+            label: "Stato ordine",
+            value: status,
+            options: [
+              ["", "Tutti gli stati"],
+              ["pending", "In attesa"],
+              ["paid", "Pagati"],
+              ["spedito", "Spediti"],
+              ["consegnato", "Consegnati"],
+            ],
+          },
+        ]}
+      />
 
       <p className="mb-3 text-xs text-muted sm:hidden">
         Scorri la tabella per vedere stato e azioni →
@@ -82,7 +127,9 @@ export default async function OrdiniAdminPage() {
             {orders.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-5 py-10 text-center text-muted">
-                  Nessun ordine ricevuto.
+                  {query || status
+                    ? "Nessun ordine corrisponde ai filtri."
+                    : "Nessun ordine ricevuto."}
                 </td>
               </tr>
             )}

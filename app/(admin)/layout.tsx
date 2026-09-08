@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminNav from "./AdminNav";
 
 export default function DashboardLayout({
   children,
@@ -18,15 +19,7 @@ export default function DashboardLayout({
           >
             Vedi shop ↗
           </Link>
-          <nav
-            aria-label="Navigazione amministrazione"
-            className="order-3 flex w-full gap-1 overflow-x-auto border-t border-paper/10 pt-2 text-xs sm:order-none sm:ml-4 sm:w-auto sm:border-0 sm:pt-0"
-          >
-            <Link href="/dashboard" className="admin-nav-link">Panoramica</Link>
-            <Link href="/dashboard/prodotti" className="admin-nav-link">Prodotti</Link>
-            <Link href="/dashboard/ordini" className="admin-nav-link">Ordini</Link>
-            <Link href="/dashboard/account" className="admin-nav-link">Utenti</Link>
-          </nav>
+          <AdminNav />
         </div>
       </header>
       {children}

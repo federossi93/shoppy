@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import type { ProductFilters } from "@/lib/product-filters";
 
 export async function getProducts(filters?: ProductFilters) {
@@ -36,8 +37,9 @@ export async function getProducts(filters?: ProductFilters) {
   });
 }
 
-export async function getAllProducts() {
+export async function getAllProducts(where?: Prisma.ProductWhereInput) {
   return await prisma.product.findMany({
+    where,
     include: {
       category: true,
       specs: { orderBy: { order: "asc" } },
