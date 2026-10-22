@@ -36,9 +36,15 @@ export default async function OrdiniAdminPage({
       OR: query
         ? [
             { stripeSessionId: { contains: query } },
-            { user: { is: { email: { contains: query } } } },
-            { user: { is: { firstName: { contains: query } } } },
-            { user: { is: { lastName: { contains: query } } } },
+            {
+              user: {
+                OR: [
+                  { email: { contains: query } },
+                  { firstName: { contains: query } },
+                  { lastName: { contains: query } },
+                ],
+              },
+            },
           ]
         : undefined,
     },
