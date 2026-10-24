@@ -27,6 +27,28 @@ export default function LoginForm() {
 
   return (
     <form action={formAction} className="space-y-7">
+      <div className="rounded-xl border border-ink/10 bg-sand/60 p-4 text-sm text-ink">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-muted">
+          Account demo · prova il backoffice
+        </p>
+        <p className="mt-2">
+          Email: <span className="font-medium">test@test.com</span>
+        </p>
+        <p>
+          Password: <span className="font-medium">Test123!</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setEmail("test@test.com");
+            setPassword("Test123!");
+          }}
+          className="mt-3 text-xs text-accent underline-offset-4 hover:underline"
+        >
+          Compila i campi
+        </button>
+      </div>
+
       <div className="space-y-2">
         <label
           htmlFor="email"
