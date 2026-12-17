@@ -4,20 +4,22 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  // admin (upsert per email: idempotente)
-  const password = await bcrypt.hash("Admin123!", 10);
-  await prisma.user.upsert({
-    where: { email: "admin@admin.com" },
-    update: {},
-    create: {
-      email: "admin@admin.com",
-      password,
-      role: "admin",
-      firstName: "Federico",
-      lastName: "Rossi",
-      acceptedTerms: false,
-    },
-  });
+  // admin (upsert per email: idempotente). La password arriva dall'ambiente, mai dal repository.
+  if (process.env.ADMIN_PASSWORD) {
+    const password = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
+    await prisma.user.upsert({
+      where: { email: "admin@admin.com" },
+      update: {},
+      create: {
+        email: "admin@admin.com",
+        password,
+        role: "admin",
+        firstName: "Federico",
+        lastName: "Rossi",
+        acceptedTerms: false,
+      },
+    });
+  }
 
   // Account demo opzionale: le credenziali arrivano dall'ambiente, mai dal repository.
   if (process.env.RECRUITER_EMAIL && process.env.RECRUITER_PASSWORD) {
